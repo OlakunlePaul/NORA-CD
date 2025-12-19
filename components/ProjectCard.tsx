@@ -6,9 +6,10 @@ import { Play } from 'lucide-react';
 interface ProjectCardProps {
   project: Project;
   index: number;
+  onHover?: (project: Project | null, index: number | null) => void;
 }
 
-export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
+export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index, onHover }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -22,6 +23,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
   }, []);
 
   const handleMouseEnter = () => {
+    onHover?.(project, index);
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
@@ -44,6 +46,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
   };
 
   const handleMouseLeave = () => {
+    onHover?.(null, null);
     setIsPlaying(false);
     
     // Immediate pause and reset for quicker response
@@ -90,22 +93,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
       />
 
       {/* Overlay Info */}
-      <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-500 p-8 flex flex-col justify-between pointer-events-none">
-        <div className="flex justify-between items-start opacity-0 group-hover:opacity-100 transition-opacity duration-500 transform translate-y-4 group-hover:translate-y-0">
-          <span className="font-sans text-xs tracking-widest uppercase border border-white/30 px-3 py-1 rounded-full backdrop-blur-md">
-            {project.category}
-          </span>
-          <span className="font-serif italic text-xl">{project.year}</span>
-        </div>
-
+      <div className="absolute inset-0 bg-black/10 group-hover:bg-black/30 backdrop-blur-[2px] group-hover:backdrop-blur-none transition-all duration-500 p-8 flex flex-col justify-end pointer-events-none">
         <div className="relative flex flex-col items-start overflow-hidden">
-          {/* Client Name - Appears First */}
-          <p className="font-serif italic text-lg text-zinc-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 mb-1">
-            {project.client}
-          </p>
-          
-          {/* Project Title - Staggered translation after client name */}
-          <h3 className="font-sans font-bold text-4xl md:text-6xl uppercase tracking-tighter mix-blend-overlay text-white translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-[0.16,1,0.3,1] delay-[250ms]">
+          {/* Project Title - Staggered translation */}
+          <h3 className="font-sans font-bold text-4xl md:text-6xl uppercase tracking-tighter mix-blend-overlay text-white translate-y-full group-hover:translate-y-0 transition-transform duration-700 ease-[0.16,1,0.3,1] delay-[100ms]">
             {project.title}
           </h3>
         </div>
